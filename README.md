@@ -72,10 +72,19 @@ cp app/.env.example app/.env        # add GROQ_API_KEY and/or OPENROUTER_API_KEY
 python app/app.py                   # http://localhost:8000 (UI), /ask, /docs
 ```
 
-The web page at http://localhost:8000 asks you to sign in as a Customer, Claims Executive or Claims Manager. Demo
-accounts are in `app/users.json` (hashed passwords only). Run `python tools/add_user.py seed-demo` to create them with
-fresh passwords in `app/demo_logins.txt` (git-ignored), or `python tools/add_user.py add <username> <role> <user ID>`
-to add your own. `POST /ask` still works without signing in, exactly as in `hackathon/API.md`.
+The web page at http://localhost:8000 asks you to sign in as a Customer, Claims Executive or Claims Manager. Pick the
+role on the page, then sign in with its demo account:
+
+| Role             | Username    | Password | Acts as  |
+|------------------|-------------|----------|----------|
+| Customer         | `customer`  | `pass`   | CU-12225 |
+| Claims Executive | `executive` | `pass`   | ST-003   |
+| Claims Manager   | `manager`   | `pass`   | ST-031   |
+
+A second customer account, `customer2` (CU-10020), uses the same password. These are demo accounts only:
+`app/users.json` stores just salted hashes. Run `python tools/add_user.py seed-demo --password <pw>` to set a new
+shared password, or `python tools/add_user.py add <username> <role> <user ID>` to add your own account. `POST /ask`
+still works without signing in, exactly as in `hackathon/API.md`.
 
 Tesseract and poppler are needed only for scans not already cached (`brew install tesseract poppler` or
 `apt-get install tesseract-ocr poppler-utils`). Without any model key, the assistant still answers 90 of 110 points.
