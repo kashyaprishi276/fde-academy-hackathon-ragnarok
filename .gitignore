@@ -16,3 +16,6 @@ answers.jsonl
 .dump/
 answers.jsonl
 .venv/
+
+# Demo sign-in passwords (plain text) stay local; app/users.json holds only hashes
+app/demo_logins.txt

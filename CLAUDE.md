@@ -42,7 +42,7 @@ Scenario date is **18 December 2026** ("today").
 - Live: https://fde-academy-hackathon-ragnarok-882093254848.asia-south1.run.app (UI at /, POST /ask, /docs, /health).
   Deployed from Cloud Shell (project sublime-night-448516-d0, asia-south1); keys passed as env vars, never in git.
 - Local score 107/110 (only E7a: SIU password, deliberately not copied from the IT export). Own set 30/30,
-  calculator 815/815, retrieval recall@5 94%, guardrails 17/17, routing 7/7, conversation 7/7.
+  calculator 815/815, retrieval recall@5 94%, guardrails 17/17, routing 7/7, conversation 8/8.
 - Docs done: README, EVALUATION, DECISIONS, PRD, TEAM (5 people; brief says "solo or a team of two": check).
 - LEFT BEFORE 9 AM:
   1. Redeploy latest main (git pull + same gcloud run deploy with GROQ/OPENROUTER/LANGSMITH keys, TTS_VOICE).

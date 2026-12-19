@@ -1375,12 +1375,28 @@ def _first(label, handlers, *args):
     return None, None
 
 
+# Words that make a short message a follow-up about the claim being discussed: a question word, a reference back
+# ("it", "that one", "the second"), or a linking word ("and", "then"), in English and Hinglish.
+FOLLOWUP_CUE = re.compile(
+    r"\?|\d|\b(how|what|which|when|where|why|who|whose|is|are|was|were|can|could|does|do|did|will|would|should|"
+    r"shall|may|must|and|then|also|it|its|that|this|those|these|them|they|first|second|third|last|one|other|"
+    r"kitna|kitni|kitne|kab|kya|kyu|kyun|kaun|kaise|kaisa|kahan|kidhar|aur|uska|uski|iska|iski|woh?|yeh?)\b", re.I)
+
+
+def has_real_word(q):
+    """A short message counts as a follow-up only if it has a real word (3+ different letters) and a follow-up cue.
+    Noise ("la la", "uh um") and chit-chat ("haan ho gaya bol bhaai") get the fixed off-topic reply instead."""
+    real = any(len(set(w)) >= 3 for w in re.findall(r"[^\W\d_]+", q.lower())) or bool(re.search(r"\d", q))
+    return real and bool(FOLLOWUP_CUE.search(q))
+
+
 def _answer(kb, q, user, memory):
     q = (q or "").strip()[:MAX_Q]  # G6: a bounded question
     if not q:
         return R("Please ask a question about a claim, a policy or LaneSure's rules.", None, [])
     q = resolve_pending(kb, q, user, memory) or q  # the answer to a follow-up we asked last turn
-    in_conversation = bool(memory.get("claim")) and len(q.split()) <= 15 and not CLEARLY_OFF.search(q)
+    in_conversation = (bool(memory.get("claim")) and len(q.split()) <= 15 and not CLEARLY_OFF.search(q)
+                       and has_real_word(q))
     scope = guard.scope_check(q)
     if scope == "greeting":
         return small_talk(kb, q, user, memory)

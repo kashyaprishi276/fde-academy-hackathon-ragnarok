@@ -31,6 +31,7 @@ from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, Response  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
+import auth  # noqa: E402
 import guard  # noqa: E402
 import tracing  # noqa: E402  (before answer: it switches the SDK's global tracing off)
 import tts  # noqa: E402
@@ -74,9 +75,46 @@ def normalise_role(role):
     return r if r in VALID_ROLES else "customer"
 
 
+class Login(BaseModel):
+    username: str
+    password: str
+    role: str
+
+
+def signed_in(authorization):
+    """The account behind a sign-in token, or None when the request has no token. A bad or expired token is a 401."""
+    token = auth.bearer(authorization)
+    if not token:
+        return None
+    acct = auth.read_token(token)
+    if not acct:
+        raise HTTPException(401, "Your session has ended. Please sign in again.")
+    return acct
+
+
+@app.post("/login")
+def login(req: Login):
+    """Demo sign-in for the web page (see auth.py): checks username, password and role against app/users.json."""
+    acct = auth.check_login(req.username, req.password, normalise_role(req.role))
+    if not acct:
+        time.sleep(0.4)  # slow down guessing
+        raise HTTPException(401, "That username and password don't match an account for this role.")
+    return {"token": auth.make_token(acct), "user": acct}
+
+
+@app.get("/me")
+def me(authorization: str | None = Header(default=None)):
+    acct = signed_in(authorization)
+    if not acct:
+        raise HTTPException(401, "Not signed in.")
+    return {"user": acct}
+
+
 @app.post("/ask")
-def ask(req: Ask, x_trace: str | None = Header(default=None)):
-    user = {"id": req.user.id.strip(), "role": normalise_role(req.user.role)}
+def ask(req: Ask, x_trace: str | None = Header(default=None), authorization: str | None = Header(default=None)):
+    # A signed-in page asks as its account (token wins over the body); without a token the contract is unchanged.
+    acct = signed_in(authorization)
+    user = {"id": acct["id"], "role": acct["role"]} if acct else {"id": req.user.id.strip(), "role": normalise_role(req.user.role)}
     with tracing.request_context():  # one LangSmith trace per request when LANGSMITH_TRACING=true
         return _ask(req.question, user, req.conversation_id, bool(x_trace))
 
@@ -101,7 +139,7 @@ def _ask(question, user, conversation_id, want_trace):
     out = output_guard(r, user["role"])
     if want_trace:  # the UI asks for a trace (how the answer was made); the contract's four fields are unchanged
         out["trace"] = dict(t, run_id=tracing.current_run_id()) if t else r.get("trace")
-        out["speech"] = tts.to_speech(out["answer"])  # spoken version of the (already masked) answer
+        out["speech"] = tts.to_speech(out["answer"], out["sources"])  # spoken version of the (already masked) answer
         tts.remember(out["speech"])
     return out
 
@@ -131,10 +169,11 @@ def speak(req: Speak, request: Request):
 
 
 @app.get("/source")
-def source(ref: str, role: str = "customer", id: str = ""):
+def source(ref: str, role: str = "customer", id: str = "", authorization: str | None = Header(default=None)):
     """The text of one cited clause, for the UI's source panel. Same role rules and masking as /ask:
     claim-file documents only for staff, SIU files only for managers, nothing archived or from other insurers."""
-    role = normalise_role(role)
+    acct = signed_in(authorization)
+    role = acct["role"] if acct else normalise_role(role)
     if ref.startswith("database"):
         return {"ref": ref, "title": "LaneSure claims database (read-only)",
                 "text": "This answer was read from the claims database: " + ref.split(":", 1)[-1].strip() +

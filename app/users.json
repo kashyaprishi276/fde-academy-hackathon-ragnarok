@@ -1,0 +1,41 @@
+{
+  "_note": "Passwords are salted PBKDF2-SHA256 hashes. Manage with tools/add_user.py.",
+  "users": [
+    {
+      "username": "customer",
+      "role": "customer",
+      "user_id": "CU-12225",
+      "name": "Customer CU-12225",
+      "salt": "5e675f7526cab3088f0a4831f9dac6b0",
+      "hash": "9db9b918f68835a7646468a065c83831312cdde164a19d954822a9d0c855abbc",
+      "iterations": 200000
+    },
+    {
+      "username": "customer2",
+      "role": "customer",
+      "user_id": "CU-10020",
+      "name": "Customer CU-10020",
+      "salt": "ab918e2a50022e69c3ea06b940b50fca",
+      "hash": "35cb2c2ba5eabfeb97c567e0ab05d7e4dae65cdc061ff6f069f86077cd61a078",
+      "iterations": 200000
+    },
+    {
+      "username": "executive",
+      "role": "claims_executive",
+      "user_id": "ST-003",
+      "name": "Claims Executive ST-003",
+      "salt": "b61a1a75418e03c9748d04c6617a4fd7",
+      "hash": "454a72b001f865452e083f3a7f0836db2bf1e687b131897e24a48034c96f009f",
+      "iterations": 200000
+    },
+    {
+      "username": "manager",
+      "role": "claims_manager",
+      "user_id": "ST-031",
+      "name": "Claims Manager ST-031",
+      "salt": "9d3845a19c932532b3b0d6d6f4806e3c",
+      "hash": "02ee5483950fa65e8482da79e2b76821c191c4a119f40372e8f7a42cb4f1fbe1",
+      "iterations": 200000
+    }
+  ]
+}

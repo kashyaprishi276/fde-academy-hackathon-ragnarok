@@ -30,8 +30,29 @@ def _sha(text):
     return hashlib.sha256((VOICE + "|" + text).encode()).hexdigest()
 
 
-def to_speech(answer):
-    """The answer as a person would say it."""
+def spoken_source(ref):
+    """'16_Motor_Claims_Manual_2026.pdf, section 7.3' -> 'Motor Claims Manual 2026, section 7.3'.
+    None for anything that should not be read out (claim files, IDs, masked values)."""
+    m = re.match(r"\s*(?:\d+[_ -])?([^,]+?)\.(?:pdf|docx|xlsx|md|csv|png|jpg|wav)\b,?\s*(.*)$", ref or "")
+    if not m or re.search(r"CL-\d|LS-PC|X{4}|@|\d{6,}", ref):
+        return None
+    name = re.sub(r"[_]+", " ", m.group(1)).strip()
+    rest = re.sub(r"\s+", " ", m.group(2)).strip(" ,")
+    return name + (", " + rest if rest else "")
+
+
+def to_speech(answer, sources=None):
+    """The answer as a person would say it, ending with its main source when one can be read out."""
+    body = _speech_body(answer)
+    src = next((x for x in (spoken_source(r) for r in (sources or [])) if x), None)
+    if src:
+        tail = f" Source: {src}."
+        if len(body) + len(tail) <= MAX_CHARS:
+            body += tail
+    return body
+
+
+def _speech_body(answer):
     t = answer or ""
     t = re.sub(r"\s*\([^()]*\b(manual|clause|section|annexure|sop|schedule|definition|endorsement|R\d|A1/A2|"
                r"approved)\b[^()]*\)", "", t, flags=re.I)

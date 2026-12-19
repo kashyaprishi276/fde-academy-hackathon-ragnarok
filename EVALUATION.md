@@ -94,7 +94,7 @@ assistant's own output, so they also run on a changed `DATA_DIR`.
 | Payable calculator against records | `calc_payable` against the payable recorded on every approved or settled claim | **815 / 815** | `python eval/check_calculator.py` |
 | Guardrails ([eval/test_guardrails.py](eval/test_guardrails.py)) | Masking by role, Aadhaar for every role, refusals, prompt injection in the question and in the data, planted text, unknown roles, off-topic gate, one model door, masked prompts | **17 / 17** | `python eval/test_guardrails.py` |
 | Routing ([eval/test_routing.py](eval/test_routing.py)) | IDs in any format (`CL260004802`, spoken), "my claims", a missing claim number, honest fallback | **7 / 7** | `python eval/test_routing.py` |
-| Conversation ([eval/test_conversation.py](eval/test_conversation.py)) | Personal greeting, follow-up questions when context is thin, "the second one", ambiguous "how much should I pay?" | **7 / 7** | `python eval/test_conversation.py` |
+| Conversation ([eval/test_conversation.py](eval/test_conversation.py)) | Personal greeting, follow-up questions when context is thin, "the second one", ambiguous "how much should I pay?", noise such as "la la" mid-conversation gets the fixed off-topic reply | **8 / 8** | `python eval/test_conversation.py` |
 | Retrieval | See above | recall@5 94% | `python eval/retrieval_eval.py` |
 
 ## Improvements we measured

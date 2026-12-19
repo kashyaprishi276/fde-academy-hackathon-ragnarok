@@ -21,6 +21,23 @@
 - **Revisit when:** we need traces in our own cloud (switch to OTel export), or sampling is needed at volume
   (`LANGSMITH_SAMPLING_RATE`).
 
+## Decision: Role-based sign-in for the web page, without changing the /ask contract
+- **Context:** the page let anyone pick any role and ID from a list, so a customer could read as a Claims Manager.
+  We wanted a sign-in step per role, but the judges' runner calls `/ask` with the user in the body and no login.
+- **Options:** (1) make `/ask` require a token: breaks the contract and the scorer; (2) an identity provider
+  (OAuth/SSO): far too heavy for a demo; (3) a local accounts file with hashed passwords plus a signed token that
+  only the page sends.
+- **Chosen because:** (3) gives the page real per-role sign-in and keeps the contract. Score unchanged (107/110).
+- **How:** `app/users.json` holds username, role, LaneSure ID and a salted PBKDF2-SHA256 hash (200k rounds); no plain
+  passwords. `POST /login` checks username + password + the role picked on the page and returns an HMAC-signed token
+  (12 h, key `AUTH_SECRET` in `app/.env`). When `/ask` or `/source` gets a valid token, the token's role and ID win
+  over the body, so a signed-in customer cannot ask as a manager. No token: unchanged behaviour. A bad or expired
+  token: 401, and the page returns to sign-in. Accounts: `python tools/add_user.py add|remove|list|seed-demo`;
+  `seed-demo` writes plain demo passwords to the git-ignored `app/demo_logins.txt`.
+- **Trade-off:** `/ask` itself stays open (the contract requires it), so this guards the page, not the API. No
+  lockout, password reset or user admin screen; a server restart without `AUTH_SECRET` signs everyone out.
+- **Revisit when:** the assistant is exposed beyond the demo: then put `/ask` behind the token too, or a real IdP.
+
 ## Decision: Full-depth traces: a span per handler and lookup, and the whole LLM prompt
 - **Context:** traces showed the route but not the reasoning behind it. A deterministic answer showed its SQL but
   not which handler ran it or which document facts it used. The LLM prompt was cut at 2,000 chars, so about 60% of
@@ -123,3 +140,15 @@
   speaks only text this server just produced, with a cap and a rate limit. The browser voice is the fallback.
 - **Trade-off:** needs the Text-to-Speech API enabled on the project; local runs use the browser voice.
 - **Revisit when:** Hinglish replies are added. Then switch to the hi-IN voice for those answers.
+
+## Decision: Voice states the user can see, and a spoken source
+- **Context:** D9 is judged from the video: ask out loud, hear the answer, see its source. The page had a pulsing mic
+  and a one-line hint; failures (blocked mic, no speech) were silent, and Chrome cuts long utterances after ~15 s.
+- **Options:** (1) keep the bare mic; (2) explicit listening and speaking states in the page, with a message for each failure.
+- **Chosen because:** (2) makes the voice loop obvious on screen: a "Listening…" bar with the words as they are heard,
+  "Ask now" and "Cancel" (Esc); a 🎤 mark on spoken questions; the answer being read is highlighted and its 🔊 becomes
+  "■ Stop"; a plain message for a blocked or missing mic, no speech, no network, or an unsupported browser. The
+  browser voice reads a sentence or two at a time, so long answers are not cut off. The spoken text ends with the main
+  source ("Source: Motor Claims Manual 2026, section 7.3"); claim files and IDs are never read out. Score unchanged (107).
+- **Trade-off:** recognition is the browser's (Chrome/Edge, en-IN); Hindi in Devanagari script is not offered.
+- **Revisit when:** Hindi questions are supported end to end; then add a language switch for both mic and voice.
