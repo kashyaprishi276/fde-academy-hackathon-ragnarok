@@ -9,7 +9,7 @@ each person only what their role allows, and declines what it must.
 | | |
 |---|---|
 | Live assistant | **https://fde-academy-hackathon-ragnarok-882093254848.asia-south1.run.app** (chat and voice UI) · `POST /ask` · [`/docs`](https://fde-academy-hackathon-ragnarok-882093254848.asia-south1.run.app/docs) to try the API |
-| Video walkthrough | [link to be added] |
+| Video walkthrough | [demo/ragnarock-demo.mp4](demo/ragnarock-demo.mp4) (opens on GitHub; "View raw" to download) · script: [demo-video/VIDEO_SCRIPT.md](demo-video/VIDEO_SCRIPT.md) |
 | Team | Anup (manager, architect) · Rishi Raj Singh ([@kashyaprishi276](https://github.com/kashyaprishi276)) · Sagar K ([@sagarkadu16](https://github.com/sagarkadu16)) · Aarushi ([@aarushisinghalfde](https://github.com/aarushisinghalfde); UI, architecture) · Nikhilesh (testing and product development); see [TEAM.md](TEAM.md) |
 
 ## What it does
